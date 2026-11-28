@@ -74,3 +74,15 @@ Console.WriteLine($"Null-coalescing (??) length: {lengthWithCoalescing}");
 // 3. Null-conditional operator (?.)
 int? lengthWithConditional = promoCode?.Length;
 Console.WriteLine($"Null-conditional (?.) length: {lengthWithConditional ?? 0}");
+
+Console.Write("Enter an ETB amount: ");
+string? input = Console.ReadLine();
+
+if (decimal.TryParse(input, out decimal amount) && amount > 0)
+{
+    Console.WriteLine($"Valid amount: ETB {amount:N2}");
+}
+else
+{
+    Console.WriteLine("Invalid input. Please enter a positive number.");
+}
