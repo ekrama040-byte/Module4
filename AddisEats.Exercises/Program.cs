@@ -55,3 +55,22 @@ copiedOrder.Add("Shiro");
 
 Console.WriteLine($"originalOrder: {string.Join(", ", originalOrder)}");
 Console.WriteLine($"copiedOrder:   {string.Join(", ", copiedOrder)}");
+string? promoCode = null;
+
+// 1. Explicit null check
+if (promoCode != null)
+{
+    Console.WriteLine($"Explicit check length: {promoCode.Length}");
+}
+else
+{
+    Console.WriteLine("Explicit check length: 0");
+}
+
+// 2. Null-coalescing operator (??)
+int lengthWithCoalescing = (promoCode ?? "").Length;
+Console.WriteLine($"Null-coalescing (??) length: {lengthWithCoalescing}");
+
+// 3. Null-conditional operator (?.)
+int? lengthWithConditional = promoCode?.Length;
+Console.WriteLine($"Null-conditional (?.) length: {lengthWithConditional ?? 0}");
