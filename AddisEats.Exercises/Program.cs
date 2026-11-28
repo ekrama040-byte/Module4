@@ -40,3 +40,18 @@ Console.WriteLine($"Integer division (7 / 2): {intDivision}");
 Console.WriteLine($"Decimal division ((decimal)7 / 2): {decimalDivision}");
 
 // I would use decimal division because splitting money requires exact fractional cents rather than truncating whole currency units.
+// Value types store independent copies of their data; changing one does not affect the other.
+int originalScore = 10;
+int copiedScore = originalScore;
+copiedScore = 25;
+
+Console.WriteLine($"originalScore: {originalScore}");
+Console.WriteLine($"copiedScore:   {copiedScore}");
+
+// Reference types store a reference to the same object in memory; modifying through one variable affects both.
+List<string> originalOrder = new List<string> { "Doro Wat", "Injera" };
+List<string> copiedOrder = originalOrder;
+copiedOrder.Add("Shiro");
+
+Console.WriteLine($"originalOrder: {string.Join(", ", originalOrder)}");
+Console.WriteLine($"copiedOrder:   {string.Join(", ", copiedOrder)}");
