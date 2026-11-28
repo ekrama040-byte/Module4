@@ -33,3 +33,10 @@ Console.WriteLine($"Subtotal: {subtotal,10:N2}");
 Console.WriteLine($"Delivery: {deliveryFee,10:N2}");
 Console.WriteLine($"Total:    {total,10:N2}");
 
+int intDivision = 7 / 2;
+decimal decimalDivision = (decimal)7 / 2;
+
+Console.WriteLine($"Integer division (7 / 2): {intDivision}");
+Console.WriteLine($"Decimal division ((decimal)7 / 2): {decimalDivision}");
+
+// I would use decimal division because splitting money requires exact fractional cents rather than truncating whole currency units.
