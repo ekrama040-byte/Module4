@@ -1,0 +1,35 @@
+﻿string myName = "Ekram Ahmed Hassen";
+string formattedDate = DateTime.Now.ToString("dd MMM yyyy");
+
+Console.WriteLine(myName);
+Console.WriteLine(formattedDate);
+Console.WriteLine("CodeOps Module 4 — .NET track");
+
+int orderId = 1042;
+long deliveryDistanceMeters = 4500L;
+double rating = 4.8;
+float prepTimeMinutes = 18.5f;
+decimal itemPriceEtb = 350.00m;
+bool isDelivered = true;
+char currencySymbol = 'Br'[0]; // or 'B' for Birr
+byte itemQuantity = 2;
+short restaurantId = 15;
+
+Console.WriteLine($"{orderId.GetType().Name}: {orderId}");
+Console.WriteLine($"{deliveryDistanceMeters.GetType().Name}: {deliveryDistanceMeters}");
+Console.WriteLine($"{rating.GetType().Name}: {rating}");
+Console.WriteLine($"{prepTimeMinutes.GetType().Name}: {prepTimeMinutes}");
+Console.WriteLine($"{itemPriceEtb.GetType().Name}: {itemPriceEtb}");
+Console.WriteLine($"{isDelivered.GetType().Name}: {isDelivered}");
+Console.WriteLine($"{currencySymbol.GetType().Name}: {currencySymbol}");
+Console.WriteLine($"{itemQuantity.GetType().Name}: {itemQuantity}");
+Console.WriteLine($"{restaurantId.GetType().Name}: {restaurantId}");
+
+decimal subtotal = 1480.5m;
+decimal deliveryFee = 60m;
+decimal total = subtotal + deliveryFee;
+
+Console.WriteLine($"Subtotal: {subtotal,10:N2}");
+Console.WriteLine($"Delivery: {deliveryFee,10:N2}");
+Console.WriteLine($"Total:    {total,10:N2}");
+
