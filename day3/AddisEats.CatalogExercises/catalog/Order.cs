@@ -1,0 +1,3 @@
+namespace AddisEats.Catalog;
+
+public record Order(int Id, string CustomerName, string Area, decimal TotalEtb, DateTime CreatedAt);
