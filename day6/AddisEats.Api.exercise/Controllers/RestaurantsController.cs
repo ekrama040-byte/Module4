@@ -29,7 +29,7 @@ public class RestaurantsController : ControllerBase
         return Ok(results);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{restaurantId:int}")]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult GetById(int id)
