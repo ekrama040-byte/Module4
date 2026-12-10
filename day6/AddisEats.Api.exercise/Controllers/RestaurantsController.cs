@@ -14,19 +14,12 @@ public class RestaurantsController : ControllerBase
     {
         _restaurantService = restaurantService;
     }
-
+     
+    
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<RestaurantDto>), StatusCodes.Status200OK)]
-    public IActionResult Search(
-        [FromQuery] string? area = null,
-        [FromQuery] int page = 1,
-        [FromQuery] int limit = 10)
+    public ActionResult<IReadOnlyList<RestaurantDto>> Search([FromQuery] RestaurantQuery query)
     {
-        if (page < 1) page = 1;
-        if (limit < 1) limit = 10;
-
-        var results = _restaurantService.Search(area, page, limit);
-        return Ok(results);
+    return Ok(_restaurantService.Search(query));
     }
 
     [HttpGet("{restaurantId:int}")]

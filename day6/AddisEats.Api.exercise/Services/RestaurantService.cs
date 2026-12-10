@@ -8,22 +8,30 @@ public class RestaurantService : IRestaurantService
 {
     private static readonly List<Restaurant> _restaurants = RestaurantSeed.GetRestaurants();
 
-    public IReadOnlyList<RestaurantDto> Search(string? area, int page, int limit)
+   public IReadOnlyList<RestaurantDto> Search(RestaurantQuery query)
+{
+    IEnumerable<Restaurant> results = _restaurants;
+
+    if (!string.IsNullOrWhiteSpace(query.Area))
     {
-        IEnumerable<Restaurant> query = _restaurants;
-
-        if (!string.IsNullOrWhiteSpace(area))
-        {
-            query = query.Where(r =>
-                r.Area.Equals(area.Trim(), StringComparison.OrdinalIgnoreCase));
-        }
-
-        return query
-            .Skip((page - 1) * limit)
-            .Take(limit)
-            .Select(r => r.ToDto())
-            .ToList();
+        results = results.Where(r =>
+            r.Area.Equals(query.Area.Trim(), StringComparison.OrdinalIgnoreCase));
     }
+
+    if (query.MaxFeeEtb.HasValue)
+    {
+        results = results.Where(r => r.DeliveryFeeEtb <= query.MaxFeeEtb.Value);
+    }
+
+    var page = query.Page < 1 ? 1 : query.Page;
+    var limit = query.Limit < 1 ? 10 : query.Limit;
+
+    return results
+        .Skip((page - 1) * limit)
+        .Take(limit)
+        .Select(r => r.ToDto())
+        .ToList();
+}
 
     public RestaurantDto? GetById(int id)
     {
