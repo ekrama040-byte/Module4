@@ -16,10 +16,12 @@ public class RestaurantsController : ControllerBase
     }
 
     [HttpGet]
+    [RejectUnknownQueryParams("area", "areas", "maxFeeEtb", "page", "limit")]
     [ProducesResponseType(typeof(PagedResponse<RestaurantDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public ActionResult<PagedResponse<RestaurantDto>> Search([FromQuery] RestaurantQuery query)
-    {
-        return Ok(_restaurantService.Search(query));
+   {
+    return Ok(_restaurantService.Search(query));
     }
 
     [HttpGet("{id:int}")]
