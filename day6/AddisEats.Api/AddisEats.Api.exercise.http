@@ -1,33 +1,60 @@
-@baseUrl = http://localhost:5198
+@baseUrl = http://localhost:5150
 
 ### 1. List restaurants (page 1, limit 5)
 GET {{baseUrl}}/api/v1/restaurants?page=1&limit=5
 Accept: application/json
 
-### 2. List restaurants (page 2, limit 5 - differs from page 1)
+### 2. List restaurants (page 2, limit 5)
 GET {{baseUrl}}/api/v1/restaurants?page=2&limit=5
 Accept: application/json
 
-### 3. Filter restaurants by area
-GET {{baseUrl}}/api/v1/restaurants?area=Bole
+### 3. Filter restaurants by multiple areas + max fee
+GET {{baseUrl}}/api/v1/restaurants?areas=Bole&areas=Piassa&maxFeeEtb=90
 Accept: application/json
 
 ### 4. Get restaurant by id (200 OK)
 GET {{baseUrl}}/api/v1/restaurants/1
 Accept: application/json
 
-### 5. Get restaurant by id (404 Not Found)
-GET {{baseUrl}}/api/v1/restaurants/999
+### 5. Route constraint failure — non-integer id (404 Not Found)
+GET {{baseUrl}}/api/v1/restaurants/abc
 Accept: application/json
 
 ### 6. Get menu for restaurant with items (200 OK)
 GET {{baseUrl}}/api/v1/restaurants/1/menu
 Accept: application/json
 
-### 7. Get menu for existing restaurant with no items (200 OK -> [])
+### 7. Get menu for existing restaurant with no items (200 OK -> empty items array)
 GET {{baseUrl}}/api/v1/restaurants/12/menu
 Accept: application/json
 
 ### 8. Get menu for non-existent restaurant (404 Not Found)
 GET {{baseUrl}}/api/v1/restaurants/999/menu
+Accept: application/json
+
+### 9. Create an order (201 Created + Location header; null deliveryNotes omitted; string enum)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Ekram",
+  "totalEtb": 560.00,
+  "deliveryNotes": null
+}
+
+### 10. Get order by id (200 OK)
+GET {{baseUrl}}/api/v1/orders/1
+Accept: application/json
+
+### 11. Update order status (200 OK)
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### 12. Get non-existent order (404 Not Found)
+GET {{baseUrl}}/api/v1/orders/999
 Accept: application/json
