@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "KpBVqhiAnf8=",
+  "success": true,
+  "projectFilePath": "D:\\projects\\Module4\\day4\\AddisEats.Api\\AddisEats.Api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Ekram\\.nuget\\packages\\microsoft.aspnetcore.openapi\\11.0.0\\microsoft.aspnetcore.openapi.11.0.0.nupkg.sha512",
+    "C:\\Users\\Ekram\\.nuget\\packages\\microsoft.openapi\\3.11.0\\microsoft.openapi.3.11.0.nupkg.sha512"
+  ],
+  "logs": []
+}
