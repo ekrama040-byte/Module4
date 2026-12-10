@@ -1,0 +1,11 @@
+@AddisEats.Api.Exercise_HostAddress = http://localhost:5232
+
+GET {{AddisEats.Api.Exercise_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{AddisEats.Api.Exercise_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
