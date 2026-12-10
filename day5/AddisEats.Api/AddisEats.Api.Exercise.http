@@ -1,17 +1,33 @@
-@baseUrl = http://localhost:5150
+@baseUrl = http://localhost:5198
 
-### 1. Page 1 of restaurants (limit=5)
+### 1. List restaurants (page 1, limit 5)
 GET {{baseUrl}}/api/v1/restaurants?page=1&limit=5
 Accept: application/json
 
-### 2. Page 2 of restaurants (limit=5)
+### 2. List restaurants (page 2, limit 5 - differs from page 1)
 GET {{baseUrl}}/api/v1/restaurants?page=2&limit=5
 Accept: application/json
 
-### 3. Existing restaurant with an empty menu (200 OK -> [])
+### 3. Filter restaurants by area
+GET {{baseUrl}}/api/v1/restaurants?area=Bole
+Accept: application/json
+
+### 4. Get restaurant by id (200 OK)
+GET {{baseUrl}}/api/v1/restaurants/1
+Accept: application/json
+
+### 5. Get restaurant by id (404 Not Found)
+GET {{baseUrl}}/api/v1/restaurants/999
+Accept: application/json
+
+### 6. Get menu for restaurant with items (200 OK)
+GET {{baseUrl}}/api/v1/restaurants/1/menu
+Accept: application/json
+
+### 7. Get menu for existing restaurant with no items (200 OK -> [])
 GET {{baseUrl}}/api/v1/restaurants/12/menu
 Accept: application/json
 
-### 4. Non-existent restaurant menu (404 Not Found)
+### 8. Get menu for non-existent restaurant (404 Not Found)
 GET {{baseUrl}}/api/v1/restaurants/999/menu
 Accept: application/json
