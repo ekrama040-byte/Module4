@@ -1,0 +1,17 @@
+@baseUrl = http://localhost:5150
+
+### 1. Page 1 of restaurants (limit=5)
+GET {{baseUrl}}/api/v1/restaurants?page=1&limit=5
+Accept: application/json
+
+### 2. Page 2 of restaurants (limit=5)
+GET {{baseUrl}}/api/v1/restaurants?page=2&limit=5
+Accept: application/json
+
+### 3. Existing restaurant with an empty menu (200 OK -> [])
+GET {{baseUrl}}/api/v1/restaurants/12/menu
+Accept: application/json
+
+### 4. Non-existent restaurant menu (404 Not Found)
+GET {{baseUrl}}/api/v1/restaurants/999/menu
+Accept: application/json
