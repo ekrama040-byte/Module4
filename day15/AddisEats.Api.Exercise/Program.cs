@@ -35,6 +35,8 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 }
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
 builder.Services.AddScoped<IEmailSender, FileEmailSender>();
+builder.Services.AddScoped<FileEmailSender>();
+builder.Services.AddScoped<IEmailSender, RetryingEmailSender>();
 builder.Services.AddControllers(options =>
     {
         options.Filters.Add<AuditActionFilter>();
