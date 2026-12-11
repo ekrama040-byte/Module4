@@ -1,0 +1,24 @@
+@AddisEats.Api_HostAddress = http://localhost:5254
+
+GET {{AddisEats.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{AddisEats.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+### 12. Request with custom X-Correlation-Id (confirm echoed in response + timing log)
+GET {{baseUrl}}/api/v1/restaurants?page=1&limit=5
+X-Correlation-Id: demo-trace-001
+Accept: application/json
+
+### 13. /admin without X-Api-Key — short-circuits with 401 ProblemDetails
+GET {{baseUrl}}/admin
+Accept: application/json
+
+### 14. /admin with valid X-Api-Key — 200 OK
+GET {{baseUrl}}/admin
+X-Api-Key: dev-admin-key
+Accept: application/json

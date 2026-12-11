@@ -57,6 +57,8 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<RequestTimingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -68,5 +70,17 @@ app.UseHttpsRedirection();
 app.UseCors("Frontend");
 app.UseAuthorization();
 app.MapControllers();
+app.Map("/admin", adminApp =>
+{
+    adminApp.UseMiddleware<ApiKeyMiddleware>();
+    adminApp.Run(async context =>
+    {
+        await context.Response.WriteAsJsonAsync(new
+        {
+            message = "Admin endpoint reached.",
+            traceId = context.TraceIdentifier
+        });
+    });
+});
 
 app.Run();
