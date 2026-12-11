@@ -1,60 +1,95 @@
 @baseUrl = http://localhost:5150
 
-### 1. List restaurants (page 1, limit 5)
-GET {{baseUrl}}/api/v1/restaurants?page=1&limit=5
+### 1. VALIDATION_FAILED — multiple invalid fields at once (400)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 0,
+  "customerName": "A",
+  "customerPhone": "0811223344",
+  "paymentMethod": "TeleBirr",
+  "items": []
+}
+
+### 2. VALIDATION_FAILED — EtbAmount > 2 decimal places on maxFeeEtb (400)
+GET {{baseUrl}}/api/v1/restaurants?maxFeeEtb=480.505
 Accept: application/json
 
-### 2. List restaurants (page 2, limit 5)
-GET {{baseUrl}}/api/v1/restaurants?page=2&limit=5
+### 3. UNKNOWN_QUERY_PARAMETER (400)
+GET {{baseUrl}}/api/v1/restaurants?bogus=1
 Accept: application/json
 
-### 3. Filter restaurants by multiple areas + max fee
-GET {{baseUrl}}/api/v1/restaurants?areas=Bole&areas=Piassa&maxFeeEtb=90
+### 4. RESTAURANT_NOT_FOUND (404)
+GET {{baseUrl}}/api/v1/restaurants/999
 Accept: application/json
 
-### 4. Get restaurant by id (200 OK)
-GET {{baseUrl}}/api/v1/restaurants/1
+### 5. ORDER_NOT_FOUND (404)
+GET {{baseUrl}}/api/v1/orders/999
 Accept: application/json
 
-### 5. Route constraint failure — non-integer id (404 Not Found)
-GET {{baseUrl}}/api/v1/restaurants/abc
-Accept: application/json
+### 6. UNKNOWN_RESTAURANT_REFERENCE (400)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
 
-### 6. Get menu for restaurant with items (200 OK)
-GET {{baseUrl}}/api/v1/restaurants/1/menu
-Accept: application/json
+{
+  "restaurantId": 999,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "0911223344",
+  "paymentMethod": "Cash",
+  "items": [{ "menuItemId": 101, "quantity": 1 }]
+}
 
-### 7. Get menu for existing restaurant with no items (200 OK -> empty items array)
-GET {{baseUrl}}/api/v1/restaurants/12/menu
-Accept: application/json
+### 7. RESTAURANT_MENU_EMPTY (409)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
 
-### 8. Get menu for non-existent restaurant (404 Not Found)
-GET {{baseUrl}}/api/v1/restaurants/999/menu
-Accept: application/json
+{
+  "restaurantId": 12,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "+251911223344",
+  "paymentMethod": "Cash",
+  "items": [{ "menuItemId": 101, "quantity": 1 }]
+}
 
-### 9. Create an order (201 Created + Location header; null deliveryNotes omitted; string enum)
+### 8. MENU_ITEM_NOT_FOUND (404)
 POST {{baseUrl}}/api/v1/orders
 Content-Type: application/json
 
 {
   "restaurantId": 1,
-  "customerName": "Ekram",
-  "totalEtb": 560.00,
-  "deliveryNotes": null
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "0712345678",
+  "paymentMethod": "Cash",
+  "items": [{ "menuItemId": 9999, "quantity": 1 }]
 }
 
-### 10. Get order by id (200 OK)
-GET {{baseUrl}}/api/v1/orders/1
-Accept: application/json
+### 9. Valid Order (201 Created — server computes totalEtb; ignores any client totalEtb)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
 
-### 11. Update order status (200 OK)
+{
+  "restaurantId": 1,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "+251712345678",
+  "paymentMethod": "TeleBirr",
+  "teleBirrPhone": "0911223344",
+  "totalEtb": 1,
+  "items": [{ "menuItemId": 101, "quantity": 1 }]
+}
+
+### 10. Mark order 1 as Delivered (200 OK)
 PATCH {{baseUrl}}/api/v1/orders/1/status
 Content-Type: application/json
 
 {
-  "status": "Confirmed"
+  "status": "Delivered"
 }
 
-### 12. Get non-existent order (404 Not Found)
-GET {{baseUrl}}/api/v1/orders/999
-Accept: application/json
+### 11. INVALID_ORDER_STATUS_TRANSITION — cancel delivered order (409)
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
