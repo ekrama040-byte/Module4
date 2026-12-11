@@ -146,4 +146,97 @@ public class OrdersController : ControllerBase
         var result = _orderService.Delete(id);
         return result.IsSuccess ? NoContent() : ApiProblem.FromError(HttpContext, result.Error!);
     }
+    /// <summary>Uploads a courier delivery confirmation photo (Courier role only).</summary>
+[HttpPost("{id:int}/delivery-photo")]
+[Authorize(Roles = "Courier")]
+[RequestSizeLimit(5 * 1024 * 1024)]
+[Consumes("multipart/form-data")]
+[ProducesResponseType(StatusCodes.Status201Created)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status413PayloadTooLarge)]
+public async Task<IActionResult> UploadDeliveryPhoto(int id, IFormFile file, CancellationToken ct)
+{
+    var entityResult = _orderService.GetEntityById(id);
+    if (!entityResult.IsSuccess)
+    {
+        return ApiProblem.FromError(HttpContext, entityResult.Error!);
+    }
+
+    var validationError = await ImageFileValidator.ValidateAsync(file, ct);
+    if (validationError is not null)
+    {
+        return ApiProblem.FromError(HttpContext, validationError);
+    }
+
+    await using var stream = file.OpenReadStream();
+    var signatureError = await ImageFileValidator.ValidateSignatureAndRewindAsync(stream, ct);
+    if (signatureError is not null)
+    {
+        return ApiProblem.FromError(HttpContext, signatureError);
+    }
+
+    var order = entityResult.Value!;
+    var oldFile = order.DeliveryPhotoStoredName;
+    var storedName = await _fileStorage.SaveAsync(stream, Path.GetExtension(file.FileName), ct);
+
+    order.DeliveryPhotoStoredName = storedName;
+    order.DeliveryPhotoOriginalName = Path.GetFileName(file.FileName);
+    order.DeliveryPhotoContentType = file.ContentType;
+
+    if (!string.IsNullOrWhiteSpace(oldFile))
+    {
+        await _fileStorage.DeleteAsync(oldFile, ct);
+    }
+
+    Response.Headers["Cache-Control"] = "private, no-store";
+    return CreatedAtAction(nameof(GetDeliveryPhoto), new { id }, new
+    {
+        orderId = id,
+        originalFileName = order.DeliveryPhotoOriginalName,
+        contentType = order.DeliveryPhotoContentType,
+        sizeBytes = file.Length
+    });
+}
+
+/// <summary>Reads a delivery confirmation photo (order owner, target restaurant, or courier; never cached).</summary>
+[HttpGet("{id:int}/delivery-photo")]
+[ProducesResponseType(StatusCodes.Status200OK)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+public async Task<IActionResult> GetDeliveryPhoto(int id, CancellationToken ct)
+{
+    var entityResult = _orderService.GetEntityById(id);
+    if (!entityResult.IsSuccess)
+    {
+        return ApiProblem.FromError(HttpContext, entityResult.Error!);
+    }
+
+    var order = entityResult.Value!;
+    var isCourier = User.IsInRole("Courier");
+    var auth = await _authorizationService.AuthorizeAsync(User, order, "CanReadOrder");
+    if (!isCourier && !auth.Succeeded)
+    {
+        return Forbid();
+    }
+
+    if (string.IsNullOrWhiteSpace(order.DeliveryPhotoStoredName))
+    {
+        return ApiProblem.Create(HttpContext, StatusCodes.Status404NotFound,
+            "PHOTO_NOT_FOUND", "Photo not found", $"No delivery photo found for order {id}.");
+    }
+
+    var stream = await _fileStorage.OpenReadAsync(order.DeliveryPhotoStoredName, ct);
+    if (stream is null)
+    {
+        return ApiProblem.Create(HttpContext, StatusCodes.Status404NotFound,
+            "PHOTO_NOT_FOUND", "Photo not found", $"Stored delivery photo for order {id} is missing.");
+    }
+
+    Response.Headers["Cache-Control"] = "private, no-store";
+    return File(stream, order.DeliveryPhotoContentType ?? "image/jpeg");
+}
 }

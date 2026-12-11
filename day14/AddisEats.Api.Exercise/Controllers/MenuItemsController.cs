@@ -26,6 +26,30 @@ public class MenuItemsController : ControllerBase
         _authorizationService = authorizationService;
         _fileStorage = fileStorage;
     }
+    /// <summary>Serves a menu item photograph with public caching.</summary>
+[HttpGet("{id:int}/photo")]
+[AllowAnonymous]
+[ProducesResponseType(StatusCodes.Status200OK)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+public async Task<IActionResult> GetPhoto(int id, CancellationToken ct)
+{
+    var found = _restaurantService.FindMenuItem(id);
+    if (found is null || string.IsNullOrWhiteSpace(found.Value.Item.PhotoStoredName))
+    {
+        return ApiProblem.Create(HttpContext, StatusCodes.Status404NotFound,
+            "PHOTO_NOT_FOUND", "Photo not found", $"No photo found for menu item {id}.");
+    }
+
+    var stream = await _fileStorage.OpenReadAsync(found.Value.Item.PhotoStoredName, ct);
+    if (stream is null)
+    {
+        return ApiProblem.Create(HttpContext, StatusCodes.Status404NotFound,
+            "PHOTO_NOT_FOUND", "Photo not found", $"Stored photo for menu item {id} is missing.");
+    }
+
+    Response.Headers["Cache-Control"] = "public, max-age=86400";
+    return File(stream, found.Value.Item.PhotoContentType ?? "image/jpeg");
+}
 
     /// <summary>Uploads or replaces a menu item photograph (owning verified restaurant only).</summary>
     [HttpPost("{id:int}/photo")]
