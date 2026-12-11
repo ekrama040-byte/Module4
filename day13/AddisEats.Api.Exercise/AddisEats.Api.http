@@ -1,0 +1,81 @@
+@customer1Token = PASTE_CUSTOMER1_JWT
+@customer2Token = PASTE_CUSTOMER2_JWT
+@restaurant1Token = PASTE_RESTAURANT1_JWT
+@restaurant2Token = PASTE_RESTAURANT2_JWT
+@courierToken = PASTE_COURIER_JWT
+
+### C1. Login as Customer 1 (+251911000101)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "phoneNumber": "+251911000101", "password": "Customer@123" }
+
+### C2. Login as Customer 2 (+251911000404)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "phoneNumber": "+251911000404", "password": "Customer@123" }
+
+### C3. Login as Restaurant 1 (Yod Abyssinia, id=1)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "phoneNumber": "+251911000202", "password": "Restaurant@123" }
+
+### C4. Login as Restaurant 2 (Kategna Bole, id=2)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "phoneNumber": "+251911000505", "password": "Restaurant@123" }
+
+### C5. Login as Courier (+251911000303)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "phoneNumber": "+251911000303", "password": "Courier@123" }
+
+### C6. Customer 1 places Order 1 at Restaurant 1 (201 Created)
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{customer1Token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "+251911000101",
+  "paymentMethod": "Cash",
+  "items": [{ "menuItemId": 101, "quantity": 1 }]
+}
+
+### C7. Cross-account GET order: Customer 2 tries to read Customer 1's Order 1 (403 Forbidden)
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customer2Token}}
+
+### C8. Cross-account GET order: Restaurant 2 tries to read Restaurant 1's Order 1 (403 Forbidden)
+GET {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{restaurant2Token}}
+
+### C9. Cross-account PATCH order status: Restaurant 2 tries to update Restaurant 1's Order 1 (403 Forbidden)
+PATCH {{baseUrl}}/api/v1/orders/1/status
+Authorization: Bearer {{restaurant2Token}}
+Content-Type: application/json
+
+{ "status": "Confirmed" }
+
+### C10. Cross-account DELETE order: Customer 2 tries to delete Customer 1's Order 1 (403 Forbidden)
+DELETE {{baseUrl}}/api/v1/orders/1
+Authorization: Bearer {{customer2Token}}
+
+### C11. Cross-account POST menu item: Restaurant 2 tries to add a menu item to Restaurant 1 (403 Forbidden)
+POST {{baseUrl}}/api/v1/restaurants/1/menu-items
+Authorization: Bearer {{restaurant2Token}}
+Content-Type: application/json
+
+{ "name": "Unauthorized Dish", "category": "Meat", "priceEtb": 350.00, "isFasting": false }
+
+### C12. Role failure POST menu item: Courier tries to add a menu item (403 Forbidden, not 401)
+POST {{baseUrl}}/api/v1/restaurants/1/menu-items
+Authorization: Bearer {{courierToken}}
+Content-Type: application/json
+
+{ "name": "Courier Dish", "category": "Meat", "priceEtb": 350.00, "isFasting": false }
