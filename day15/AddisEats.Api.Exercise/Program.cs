@@ -37,6 +37,7 @@ builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
 builder.Services.AddScoped<IEmailSender, FileEmailSender>();
 builder.Services.AddScoped<FileEmailSender>();
 builder.Services.AddScoped<IEmailSender, RetryingEmailSender>();
+builder.Services.AddScoped<IOrderEventHandler, OrderPlacedNotificationHandler>();
 builder.Services.AddControllers(options =>
     {
         options.Filters.Add<AuditActionFilter>();
