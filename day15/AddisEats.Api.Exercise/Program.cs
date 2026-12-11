@@ -34,7 +34,7 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
         "Jwt:Key is missing or shorter than 32 characters. Configure it via dotnet user-secrets or environment variables.");
 }
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
-
+builder.Services.AddScoped<IEmailSender, FileEmailSender>();
 builder.Services.AddControllers(options =>
     {
         options.Filters.Add<AuditActionFilter>();
