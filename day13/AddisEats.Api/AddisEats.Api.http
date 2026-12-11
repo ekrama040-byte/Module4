@@ -1,0 +1,64 @@
+### H1. Privilege escalation attempt on register ("role": "Restaurant" ignored -> Customer)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Hostile User",
+  "phoneNumber": "+251911889900",
+  "password": "Password@123",
+  "role": "Restaurant"
+}
+
+### H2. Price & identity tampering on order create (totalEtb=1, customerId=999, isPaid=true ignored)
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{customer1Token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "+251911000101",
+  "paymentMethod": "Cash",
+  "totalEtb": 1,
+  "customerId": 999,
+  "isPaid": true,
+  "items": [{ "menuItemId": 101, "quantity": 1 }]
+}
+
+### H3. Collection overflow attempt (> 30 items -> 400 VALIDATION_FAILED)
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{customer1Token}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "+251911000101",
+  "paymentMethod": "Cash",
+  "items": [
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},{"menuItemId":101,"quantity":1},
+    {"menuItemId":101,"quantity":1}
+  ]
+}
+
+### H4. Unbounded page size attempt (limit=500 -> 400 VALIDATION_FAILED; service also clamps to 50)
+GET {{baseUrl}}/api/v1/restaurants?page=1&limit=500
+Accept: application/json
+
+### H5. Auth rate limit test (send 6 times within 1 minute -> 429 Too Many Requests + Retry-After)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phoneNumber": "+251911000101",
+  "password": "WrongPassword!"
+}
