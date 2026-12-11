@@ -1,0 +1,74 @@
+@baseUrl = http://localhost:5150
+@accessToken = PASTE_ACCESS_TOKEN_HERE
+@refreshToken = PASTE_REFRESH_TOKEN_HERE
+
+### A1. Register new user (201 Created — no password or hash in response)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Hana Tesfaye",
+  "phoneNumber": "+251911445566",
+  "password": "Secret@123",
+  "role": "Customer"
+}
+
+### A2. Login with seeded customer (200 OK -> 15m JWT + 14d opaque refresh token)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phoneNumber": "+251911000101",
+  "password": "Customer@123"
+}
+
+### A3. Unauthorized call to protected order endpoint (401 ProblemDetails, not 500)
+GET {{baseUrl}}/api/v1/orders/1
+Accept: application/json
+
+### A4. Authorized call to create an order (201 Created)
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Ekram Ahmed",
+  "customerPhone": "+251911000101",
+  "paymentMethod": "Cash",
+  "items": [{ "menuItemId": 101, "quantity": 1 }]
+}
+
+### A5. Refresh token with rotation (200 OK -> new pair, old token revoked)
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### A6. Reuse old refresh token (401 REFRESH_TOKEN_REUSED — revokes all active sessions)
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### A7. Change password (204 No Content — revokes every refresh token for this user)
+POST {{baseUrl}}/api/v1/auth/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Customer@123",
+  "newPassword": "NewSecret@456"
+}
+
+### A8. Logout (204 No Content — revokes refresh token)
+POST {{baseUrl}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
