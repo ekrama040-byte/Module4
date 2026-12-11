@@ -1,0 +1,24 @@
+From: no-reply@addiseats.et
+To: restaurant1@example.test
+Subject: Addis Eats - New Order #1 Received
+X-Idempotency-Key: restaurant-new-order-email:1
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_f9e8d7c6b5a43210f9e8d7c6b5a43210"
+
+------=_Part_f9e8d7c6b5a43210f9e8d7c6b5a43210
+Content-Type: text/plain; charset=utf-8
+
+Hello Yod Abyssinia,
+
+You have received a new order #1.
+Total: ETB 370.00
+Placed on: 2026-12-11 20:10 EAT
+
+Please begin preparation.
+
+------=_Part_f9e8d7c6b5a43210f9e8d7c6b5a43210
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html><html><body><h2>New Order #1 Received</h2><p>Hello Yod Abyssinia,</p><p>You have received a new order #1.</p><p>Total: ETB 370.00<br/>Placed on: 2026-12-11 20:10 EAT</p><p>Please begin preparation.</p></body></html>
+
+------=_Part_f9e8d7c6b5a43210f9e8d7c6b5a43210--
