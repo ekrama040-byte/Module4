@@ -10,6 +10,7 @@ public class NotificationBackgroundWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IDeadLetterStore _deadLetters;
     private readonly ILogger<NotificationBackgroundWorker> _logger;
+    private readonly IHubContext<OrderHub> _hubContext;
 
     public NotificationBackgroundWorker(
         IDomainEventBus eventBus,
@@ -85,7 +86,11 @@ public class NotificationBackgroundWorker : BackgroundService
 
     private async Task HandlePromoAsync(
         PromotionalOfferEvent e, List<INotificationChannel> channels, CancellationToken ct)
-    {
+    { 
+        var update = new OrderStatusUpdateDto(e.OrderId, e.NewStatus, e.ChangedAtUtc);
+       await _hubContext.Clients
+       .Group(OrderHub.OrderGroup(e.OrderId))
+       .SendAsync("OrderStatusUpdated", update, ct);
         // Non-transactional: respect user preferences (false = opted out)
         var userOptedIn = false; // Replace with user preference lookup
         var payload = new NotificationPayload(
