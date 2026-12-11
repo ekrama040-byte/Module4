@@ -36,45 +36,28 @@ public class OrdersController : ControllerBase
 
         return Ok(order);
     }
-
     [HttpPost]
-    [ProducesResponseType(typeof(OrderDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
-    public ActionResult<OrderDto> Create([FromBody] CreateOrderRequest request)
+[ProducesResponseType(typeof(OrderDto), StatusCodes.Status201Created)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+public ActionResult<OrderDto> Create([FromBody] CreateOrderRequest request)
+{
+    var result = _orderService.Place(request);
+    if (!result.IsSuccess)
     {
-        if (string.IsNullOrWhiteSpace(request.CustomerName))
-        {
-            return ApiProblem.Create(
-                StatusCodes.Status400BadRequest,
-                "CUSTOMER_NAME_REQUIRED",
-                "Customer name is required",
-                "CustomerName must not be empty.",
-                HttpContext.Request.Path);
-        }
-
-        if (request.TotalEtb <= 0m)
-        {
-            return ApiProblem.Create(
-                StatusCodes.Status400BadRequest,
-                "INVALID_ORDER_TOTAL",
-                "Invalid order total",
-                "TotalEtb must be greater than 0.",
-                HttpContext.Request.Path);
-        }
-
-        if (_restaurantService.GetById(request.RestaurantId) is null)
-        {
-            return ApiProblem.Create(
-                StatusCodes.Status400BadRequest,
-                "UNKNOWN_RESTAURANT_REFERENCE",
-                "Unknown restaurant",
-                $"Restaurant {request.RestaurantId} does not exist.",
-                HttpContext.Request.Path);
-        }
-
-        var created = _orderService.Create(request);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        var err = result.Error!;
+        return ApiProblem.Create(
+            err.StatusCode,
+            err.Code,
+            err.Title,
+            err.Detail,
+            HttpContext.Request.Path);
     }
+
+    var dto = result.Value!.ToDto();
+    return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
+}
 
     [HttpPatch("{id:int}/status")]
     [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
