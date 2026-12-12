@@ -13,3 +13,8 @@
 
 * **Character count:** `118` characters (fits in **1 SMS segment**, which allows up to 160 characters in GSM-7).
 * **What happens in Amharic:** Because Amharic uses Ethiopic Unicode characters outside the GSM-7 alphabet, the SMS switches to UCS-2/UTF-16 encoding, which drops the single-segment limit from **160 characters to 70 characters** (and 67 characters per segment if split into a multi-part SMS), so a 118-character Amharic message is billed as **2 SMS segments**.
+## Scaling SignalR Across Multiple Instances
+
+If two instances of `AddisEats.Api` run behind a load balancer, SignalR's default in-memory group store breaks real-time delivery. A customer's WebSocket connection may be held open by Instance A (joining group `order:1` in Instance A's memory), while the courier's `PATCH /api/v1/orders/1/status` request lands on Instance B. When Instance B calls `_hubContext.Clients.Group("order:1").SendAsync(...)`, it only checks its own in-memory connections and never reaches the customer connected to Instance A.
+
+The fix is a **SignalR backplane** (typically **Redis Backplane** via `Microsoft.AspNetCore.SignalR.StackExchangeRedis`, or a managed service like **Azure SignalR Service**). With a backplane, every API instance publishes group messages to a shared pub/sub channel so whichever instance holds the customer's active WebSocket connection receives the broadcast and forwards it to the client.

@@ -1,0 +1,24 @@
+From: no-reply@addiseats.et
+To: customer1@example.test
+Subject: Addis Eats - Order #1 Confirmed
+X-Idempotency-Key: order-confirmed-email:1
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_a1b2c3d4e5f64789a0b1c2d3e4f56789"
+
+------=_Part_a1b2c3d4e5f64789a0b1c2d3e4f56789
+Content-Type: text/plain; charset=utf-8
+
+Hello Ekram Ahmed,
+
+Your order #1 from Yod Abyssinia is confirmed.
+Total: ETB 370.00
+Placed on: 2026-12-11 20:10 EAT
+
+Thank you for ordering with Addis Eats.
+
+------=_Part_a1b2c3d4e5f64789a0b1c2d3e4f56789
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html><html><body><h2>Order #1 Confirmed</h2><p>Hello Ekram Ahmed,</p><p>Your order #1 from <strong>Yod Abyssinia</strong> is confirmed.</p><p>Total: ETB 370.00<br/>Placed on: 2026-12-11 20:10 EAT</p><p>Thank you for ordering with Addis Eats.</p></body></html>
+
+------=_Part_a1b2c3d4e5f64789a0b1c2d3e4f56789--
