@@ -62,6 +62,8 @@ builder.Services.AddScoped<INotificationChannel, EmailNotificationChannel>();
 builder.Services.AddScoped<INotificationChannel, FileSmsNotificationChannel>();
 builder.Services.AddHostedService<NotificationBackgroundWorker>();
 builder.Services.AddScoped<IComplaintService, ComplaintService>();
+builder.Services.AddSingleton<IBackgroundJobQueue>(_ => new BoundedBackgroundJobQueue(capacity: 100));
+builder.Services.AddHostedService<NotificationWorker>();
 builder.Services.AddScoped<IAiClient>(sp =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
