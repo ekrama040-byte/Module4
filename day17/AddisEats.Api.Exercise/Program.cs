@@ -62,6 +62,11 @@ builder.Services.AddScoped<INotificationChannel, EmailNotificationChannel>();
 builder.Services.AddScoped<INotificationChannel, FileSmsNotificationChannel>();
 builder.Services.AddHostedService<NotificationBackgroundWorker>();
 builder.Services.AddScoped<IComplaintService, ComplaintService>();
+builder.Services.AddHttpClient<OpenAiComplaintClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["Ai:BaseUrl"] ?? "https://api.openai.com/v1/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 builder.Services.AddControllers(options =>
     {
         options.Filters.Add<AuditActionFilter>();
