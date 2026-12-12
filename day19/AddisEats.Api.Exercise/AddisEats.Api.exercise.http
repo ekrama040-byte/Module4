@@ -1,0 +1,71 @@
+### U1. Valid menu photo upload (201 Created + Location header; owning Restaurant 1)
+POST {{baseUrl}}/api/v1/menu-items/101/photo
+Authorization: Bearer {{restaurant1Token}}
+Content-Type: multipart/form-data; boundary=boundary1
+
+--boundary1
+Content-Disposition: form-data; name="file"; filename="beyaynetu.jpg"
+Content-Type: image/jpeg
+
+< ./test-files/valid.jpg
+--boundary1--
+
+### U2. Read public menu photo (200 OK + Cache-Control: public, max-age=86400)
+GET {{baseUrl}}/api/v1/menu-items/101/photo
+
+### U3. Disallowed extension (.exe -> 400 INVALID_FILE_EXTENSION)
+POST {{baseUrl}}/api/v1/menu-items/101/photo
+Authorization: Bearer {{restaurant1Token}}
+Content-Type: multipart/form-data; boundary=boundary2
+
+--boundary2
+Content-Disposition: form-data; name="file"; filename="script.exe"
+Content-Type: image/jpeg
+
+< ./test-files/script.exe
+--boundary2--
+
+### U4. Renamed executable (.jpg with MZ header -> 400 INVALID_FILE_SIGNATURE)
+POST {{baseUrl}}/api/v1/menu-items/101/photo
+Authorization: Bearer {{restaurant1Token}}
+Content-Type: multipart/form-data; boundary=boundary3
+
+--boundary3
+Content-Disposition: form-data; name="file"; filename="renamed-exe.jpg"
+Content-Type: image/jpeg
+
+< ./test-files/renamed-exe.jpg
+--boundary3--
+
+### U5. Oversized file (6 MB -> 413 FILE_TOO_LARGE)
+POST {{baseUrl}}/api/v1/menu-items/101/photo
+Authorization: Bearer {{restaurant1Token}}
+Content-Type: multipart/form-data; boundary=boundary4
+
+--boundary4
+Content-Disposition: form-data; name="file"; filename="oversized.jpg"
+Content-Type: image/jpeg
+
+< ./test-files/oversized.jpg
+--boundary4--
+
+### U6. Courier uploads private delivery confirmation photo (201 Created + Cache-Control: private, no-store)
+POST {{baseUrl}}/api/v1/orders/1/delivery-photo
+Authorization: Bearer {{courierToken}}
+Content-Type: multipart/form-data; boundary=boundary5
+
+--boundary5
+Content-Disposition: form-data; name="file"; filename="delivered.jpg"
+Content-Type: image/jpeg
+
+< ./test-files/valid.jpg
+--boundary5--
+
+### U7. Order owner reads private delivery photo (200 OK + Cache-Control: private, no-store)
+GET {{baseUrl}}/api/v1/orders/1/delivery-photo
+Authorization: Bearer {{customer1Token}}
+
+### U8. Cross-account read of private delivery photo by Customer 2 (403 Forbidden)
+GET {{baseUrl}}/api/v1/orders/1/delivery-photo
+Authorization: Bearer {{customer2Token}}
+
