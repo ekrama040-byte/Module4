@@ -62,6 +62,17 @@ builder.Services.AddScoped<INotificationChannel, EmailNotificationChannel>();
 builder.Services.AddScoped<INotificationChannel, FileSmsNotificationChannel>();
 builder.Services.AddHostedService<NotificationBackgroundWorker>();
 builder.Services.AddScoped<IComplaintService, ComplaintService>();
+builder.Services.AddScoped<IAiClient>(sp =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    var aiEnabled = config.GetValue<bool>("Ai:Enabled", false);
+
+    IAiClient inner = aiEnabled
+        ? sp.GetRequiredService<OpenAiComplaintClient>()
+        : new FakeAiClient(sp.GetRequiredService<ILogger<FakeAiClient>>());
+
+    return new CachingAiClient(inner, sp.GetRequiredService<ILogger<CachingAiClient>>());
+});
 builder.Services.AddHttpClient<OpenAiComplaintClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Ai:BaseUrl"] ?? "https://api.openai.com/v1/");
